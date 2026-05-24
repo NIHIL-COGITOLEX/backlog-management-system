@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Backlog Management System</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Handsontable -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+</head>
+
+<body>
+
+    <header class="main-header">
+
+        <div class="logo-section">
+
+            <h1>
+                Backlog <span>Management</span>
+            </h1>
+
+            <p>
+                Enterprise analytics dashboard
+            </p>
+
+        </div>
+
+        <nav class="header-nav">
+
+            <a href="/">Dashboard</a>
+
+            <a href="/reports">Reports</a>
+
+            <a href="/leaderboard">Leaderboard</a>
+
+            <a href="/teams">Teams</a>
+
+            <a href="/insights">Insights</a>
+
+        </nav>
+
+    </header>
+
+    <div class="dashboard-grid">
+
+        <div class="results-card mini-card">
+
+            <h3>Total Employees</h3>
+
+            <p id="totalEmployees">0</p>
+
+        </div>
+
+        <div class="results-card mini-card">
+
+            <h3>Total Backlog</h3>
+
+            <p id="totalBacklog">0</p>
+
+        </div>
+
+        <div class="results-card mini-card">
+
+            <h3>Total Branches</h3>
+
+            <p id="totalBranches">0</p>
+
+        </div>
+
+        <div class="results-card mini-card">
+
+            <h3>Total Teams</h3>
+
+            <p id="totalTeams">0</p>
+
+        </div>
+
+    </div>
+
+    <div class="wrapper">
+
+        <div class="card">
+
+            <div class="topbar">
+
+                <button id="calculateBtn">
+                    Calculate Backlog
+                </button>
+
+                <button id="exportBtn">
+                    Export CSV
+                </button>
+
+                <button id="saveBtn">
+                    Save Report
+                </button>
+
+            </div>
+
+            <div class="spreadsheet-section">
+
+                <div id="spreadsheet"></div>
+
+            </div>
+
+        </div>
+
+        <div class="results-card">
+
+            <div class="results-header">
+
+                <h2>Results</h2>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table id="resultsTable">
+
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Employee</th>
+                            <th>Team Leader</th>
+                            <th>Branch</th>
+                            <th>Effective Disbursed</th>
+                            <th>New Backlog</th>
+                        </tr>
+                    </thead>
+
+                    <tbody></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="/static/script.js"></script>
+
+</body>
+
+</html>

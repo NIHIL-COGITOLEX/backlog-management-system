@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Leaderboard</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+    <header class="main-header">
+
+        <div class="logo-section">
+
+            <h1>
+                Backlog <span>Management</span>
+            </h1>
+
+            <p>
+                Performance ranking engine
+            </p>
+
+        </div>
+
+        <nav class="header-nav">
+
+            <a href="/">Dashboard</a>
+
+            <a href="/reports">Reports</a>
+
+            <a href="/leaderboard">Leaderboard</a>
+
+            <a href="/teams">Teams</a>
+
+            <a href="/insights">Insights</a>
+
+        </nav>
+
+    </header>
+
+    <div class="wrapper">
+
+        <div class="card">
+
+            <div class="topbar">
+
+                <div>
+
+                    <h1 class="title">
+                        Leaderboard <span>Rankings</span>
+                    </h1>
+
+                    <p class="subtitle">
+                        Lowest backlog performers rank highest
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="spreadsheet-section">
+
+                <table id="resultsTable">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Rank</th>
+                            <th>Employee</th>
+                            <th>Branch</th>
+                            <th>Leader</th>
+                            <th>Backlog</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="leaderboardBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        async function loadLeaderboard() {
+
+            const response = await fetch('/get-reports');
+
+            const data = await response.json();
+
+            data.sort(
+                (a, b) =>
+                    a.new_backlog - b.new_backlog
+            );
+
+            const tbody =
+                document.getElementById("leaderboardBody");
+
+            tbody.innerHTML = "";
+
+            data.slice(0, 15).forEach((item, index) => {
+
+                tbody.innerHTML += `
+
+                    <tr>
+
+                        <td>#${index + 1}</td>
+
+                        <td>${item.employee_name}</td>
+
+                        <td>${item.branch}</td>
+
+                        <td>${item.team_leader}</td>
+
+                        <td>
+                            ₹ ${Number(item.new_backlog)
+                        .toLocaleString()}
+                        </td>
+
+                    </tr>
+
+                `;
+            });
+        }
+
+        loadLeaderboard();
+
+    </script>
+
+</body>
+
+</html>

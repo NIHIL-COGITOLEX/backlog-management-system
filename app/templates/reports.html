@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+    <header class="main-header">
+
+        <div class="logo-section">
+
+            <h1>
+                Backlog <span>Management</span>
+            </h1>
+
+            <p>
+                Historical analytics system
+            </p>
+
+        </div>
+
+        <nav class="header-nav">
+
+            <a href="/">Dashboard</a>
+
+            <a href="/reports">Reports</a>
+
+            <a href="/leaderboard">Leaderboard</a>
+
+            <a href="/teams">Teams</a>
+
+            <a href="/insights">Insights</a>
+
+        </nav>
+
+    </header>
+
+    <div class="wrapper">
+
+        <div class="card">
+
+            <div class="topbar">
+
+                <div>
+
+                    <h1 class="title">
+                        Saved <span>Reports</span>
+                    </h1>
+
+                    <p class="subtitle">
+                        Compare historical monthly records
+                    </p>
+
+                </div>
+
+                <div style="display:flex; gap:12px;">
+
+                    <input type="month" id="monthFilter">
+
+                    <button onclick="loadReports()">
+                        Filter
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="spreadsheet-section">
+
+                <table id="resultsTable">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Month</th>
+                            <th>Employee</th>
+                            <th>Leader</th>
+                            <th>Branch</th>
+                            <th>Target</th>
+                            <th>Disbursed</th>
+                            <th>Backlog</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="reportsBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        async function loadReports() {
+
+            const response = await fetch('/get-reports');
+
+            const data = await response.json();
+
+            const selectedMonth =
+                document.getElementById("monthFilter").value;
+
+            const tbody =
+                document.getElementById("reportsBody");
+
+            tbody.innerHTML = "";
+
+            let filtered = data;
+
+            if (selectedMonth) {
+
+                filtered = data.filter(
+                    item => item.month === selectedMonth
+                );
+            }
+
+            filtered.forEach(item => {
+
+                tbody.innerHTML += `
+
+                    <tr>
+
+                        <td>${item.month}</td>
+
+                        <td>${item.employee_name}</td>
+
+                        <td>${item.team_leader}</td>
+
+                        <td>${item.branch}</td>
+
+                        <td>
+                            ₹ ${Number(item.target)
+                        .toLocaleString()}
+                        </td>
+
+                        <td>
+                            ₹ ${Number(item.disbursed)
+                        .toLocaleString()}
+                        </td>
+
+                        <td>
+                            ₹ ${Number(item.new_backlog)
+                        .toLocaleString()}
+                        </td>
+
+                    </tr>
+
+                `;
+            });
+        }
+
+        loadReports();
+
+    </script>
+
+</body>
+
+</html>

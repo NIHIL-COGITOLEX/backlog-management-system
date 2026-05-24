@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Insights</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <header class="main-header">
+
+        <div class="logo-section">
+
+            <h1>
+                Backlog <span>Management</span>
+            </h1>
+
+            <p>
+                Enterprise intelligence dashboard
+            </p>
+
+        </div>
+
+        <nav class="header-nav">
+
+            <a href="/">Dashboard</a>
+
+            <a href="/reports">Reports</a>
+
+            <a href="/leaderboard">Leaderboard</a>
+
+            <a href="/teams">Teams</a>
+
+            <a href="/insights">Insights</a>
+
+        </nav>
+
+    </header>
+
+    <div class="wrapper">
+
+        <div class="card">
+
+            <div class="topbar">
+
+                <div>
+
+                    <h1 class="title">
+                        AI <span>Insights</span>
+                    </h1>
+
+                </div>
+
+            </div>
+
+            <div class="spreadsheet-section">
+
+                <div id="statsGrid" style="
+                    display:grid;
+                    grid-template-columns:
+                    repeat(auto-fit,minmax(250px,1fr));
+                    gap:20px;
+                ">
+
+                </div>
+
+                <br><br>
+
+                <div class="results-card">
+
+                    <canvas id="backlogChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        async function loadInsights() {
+
+            const response = await fetch('/get-reports');
+
+            const data = await response.json();
+
+            let totalBacklog = 0;
+
+            let totalDisbursed = 0;
+
+            let best = data[0];
+
+            let worst = data[0];
+
+            const branchMap = {};
+
+            data.forEach(item => {
+
+                totalBacklog += item.new_backlog;
+
+                totalDisbursed += item.disbursed;
+
+                if (item.new_backlog <
+                    best.new_backlog) {
+
+                    best = item;
+                }
+
+                if (item.new_backlog >
+                    worst.new_backlog) {
+
+                    worst = item;
+                }
+
+                if (!branchMap[item.branch]) {
+
+                    branchMap[item.branch] = 0;
+                }
+
+                branchMap[item.branch] +=
+                    item.new_backlog;
+            });
+
+            document.getElementById("statsGrid")
+                .innerHTML = `
+
+                <div class="results-card">
+
+                    <h2>Total Backlog</h2>
+
+                    <br>
+
+                    <h1>
+                        ₹ ${Number(totalBacklog)
+                    .toLocaleString()}
+                    </h1>
+
+                </div>
+
+                <div class="results-card">
+
+                    <h2>Total Disbursed</h2>
+
+                    <br>
+
+                    <h1>
+                        ₹ ${Number(totalDisbursed)
+                    .toLocaleString()}
+                    </h1>
+
+                </div>
+
+                <div class="results-card">
+
+                    <h2>Best Performer</h2>
+
+                    <br>
+
+                    <h1>${best.employee_name}</h1>
+
+                </div>
+
+                <div class="results-card">
+
+                    <h2>Highest Backlog</h2>
+
+                    <br>
+
+                    <h1>${worst.employee_name}</h1>
+
+                </div>
+            `;
+
+            const labels =
+                Object.keys(branchMap);
+
+            const values =
+                Object.values(branchMap);
+
+            new Chart(
+
+                document.getElementById(
+                    'backlogChart'
+                ),
+
+                {
+
+                    type: 'bar',
+
+                    data: {
+
+                        labels: labels,
+
+                        datasets: [
+
+                            {
+
+                                label:
+                                    'Branch Backlog',
+
+                                data: values,
+
+                                borderWidth: 1
+                            }
+                        ]
+                    }
+                }
+            );
+        }
+
+        loadInsights();
+
+    </script>
+
+</body>
+
+</html>

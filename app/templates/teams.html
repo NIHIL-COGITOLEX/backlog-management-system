@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teams</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <header class="main-header">
+
+        <div class="logo-section">
+
+            <h1>
+                Backlog <span>Management</span>
+            </h1>
+
+            <p>
+                Team performance analytics
+            </p>
+
+        </div>
+
+        <nav class="header-nav">
+
+            <a href="/">Dashboard</a>
+
+            <a href="/reports">Reports</a>
+
+            <a href="/leaderboard">Leaderboard</a>
+
+            <a href="/teams">Teams</a>
+
+            <a href="/insights">Insights</a>
+
+        </nav>
+
+    </header>
+
+    <div class="wrapper">
+
+        <div class="card">
+
+            <div class="topbar">
+
+                <div>
+
+                    <h1 class="title">
+                        Team <span>Analytics</span>
+                    </h1>
+
+                    <p class="subtitle">
+                        Leader-wise performance tracking
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="spreadsheet-section">
+
+                <div id="teamStats" style="
+                    display:grid;
+                    grid-template-columns:
+                    repeat(auto-fit,minmax(260px,1fr));
+                    gap:20px;
+                ">
+
+                </div>
+
+                <br><br>
+
+                <div class="results-card">
+
+                    <table id="resultsTable">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Rank</th>
+
+                                <th>Team Leader</th>
+
+                                <th>Total Employees</th>
+
+                                <th>Total Target</th>
+
+                                <th>Total Disbursed</th>
+
+                                <th>Total Backlog</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="teamsBody">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <br><br>
+
+                <div class="results-card">
+
+                    <canvas id="teamsChart">
+
+                    </canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        async function loadTeams() {
+
+            const response =
+                await fetch('/get-reports');
+
+            const data =
+                await response.json();
+
+            const teams = {};
+
+            data.forEach(item => {
+
+                const leader =
+                    item.team_leader ||
+                    "Unknown";
+
+                if (!teams[leader]) {
+
+                    teams[leader] = {
+
+                        employees: new Set(),
+
+                        totalTarget: 0,
+
+                        totalDisbursed: 0,
+
+                        totalBacklog: 0
+                    };
+                }
+
+                teams[leader]
+                    .employees
+                    .add(item.employee_name);
+
+                teams[leader]
+                    .totalTarget +=
+                    Number(item.target || 0);
+
+                teams[leader]
+                    .totalDisbursed +=
+                    Number(item.disbursed || 0);
+
+                teams[leader]
+                    .totalBacklog +=
+                    Number(item.new_backlog || 0);
+            });
+
+            const tbody =
+                document.getElementById(
+                    "teamsBody"
+                );
+
+            tbody.innerHTML = "";
+
+            const teamArray =
+                Object.entries(teams);
+
+            teamArray.sort(
+                (a, b) =>
+                    a[1].totalBacklog -
+                    b[1].totalBacklog
+            );
+
+            let totalTeams = 0;
+
+            let totalBacklog = 0;
+
+            let bestTeam = "";
+
+            teamArray.forEach(
+                ([leader, stats], index) => {
+
+                    totalTeams++;
+
+                    totalBacklog +=
+                        stats.totalBacklog;
+
+                    if (index === 0) {
+
+                        bestTeam = leader;
+                    }
+
+                    tbody.innerHTML += `
+
+                    <tr>
+
+                        <td>
+                            #${index + 1}
+                        </td>
+
+                        <td>
+                            ${leader}
+                        </td>
+
+                        <td>
+                            ${stats.employees.size}
+                        </td>
+
+                        <td>
+                            ₹ ${stats.totalTarget
+                            .toLocaleString()}
+                        </td>
+
+                        <td>
+                            ₹ ${stats.totalDisbursed
+                            .toLocaleString()}
+                        </td>
+
+                        <td>
+                            ₹ ${stats.totalBacklog
+                            .toLocaleString()}
+                        </td>
+
+                    </tr>
+                `;
+                }
+            );
+
+            document.getElementById(
+                "teamStats"
+            ).innerHTML = `
+
+                <div class="results-card">
+
+                    <h2>Total Teams</h2>
+
+                    <br>
+
+                    <h1>
+                        ${totalTeams}
+                    </h1>
+
+                </div>
+
+                <div class="results-card">
+
+                    <h2>Best Team Leader</h2>
+
+                    <br>
+
+                    <h1>
+                        ${bestTeam}
+                    </h1>
+
+                </div>
+
+                <div class="results-card">
+
+                    <h2>Total Team Backlog</h2>
+
+                    <br>
+
+                    <h1>
+                        ₹ ${Number(totalBacklog)
+                    .toLocaleString()}
+                    </h1>
+
+                </div>
+
+            `;
+
+            const labels =
+                teamArray.map(
+                    item => item[0]
+                );
+
+            const values =
+                teamArray.map(
+                    item =>
+                        item[1]
+                            .totalBacklog
+                );
+
+            new Chart(
+
+                document.getElementById(
+                    'teamsChart'
+                ),
+
+                {
+
+                    type: 'bar',
+
+                    data: {
+
+                        labels: labels,
+
+                        datasets: [
+
+                            {
+
+                                label:
+                                    'Team Backlog',
+
+                                data: values,
+
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+
+                    options: {
+
+                        responsive: true
+                    }
+                }
+            );
+        }
+
+        loadTeams();
+
+    </script>
+
+</body>
+
+</html>
